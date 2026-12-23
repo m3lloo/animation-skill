@@ -1,0 +1,62 @@
+name: Release
+
+# Runs only after CI has passed on main. Creates a GitHub Release for major and minor
+# versions (patch number 0), or when the head commit has the footer "Release: yes".
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Decide whether to release
+        id: decide
+        run: |
+          version="$(tr -d '[:space:]' < animation/VERSION)"
+          patch="${version##*.}"
+          message="$(git log -1 --format=%B "${{ github.event.workflow_run.head_sha }}")"
+          release=false
+          if [ "$patch" = "0" ] || printf '%s' "$message" | grep -qiE '^Release:[[:space:]]*yes[[:space:]]*$'; then
+            release=true
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            release=false
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Extract release notes from the changelog
+        if: steps.decide.outputs.release == 'true'
+        run: |
+          awk -v v="${{ steps.decide.outputs.version }}" '
+            $0 ~ "^## \\[" v "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || echo "See CHANGELOG.md for details." > release-notes.md
+
+      - name: Create the release
+        if: steps.decide.outputs.release == 'true'
+        run: |
+          gh release create "v${{ steps.decide.outputs.version }}" \
+            --target "${{ github.event.workflow_run.head_sha }}" \
+            --title "v${{ steps.decide.outputs.version }}" \
+            --notes-file release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

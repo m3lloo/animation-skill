@@ -1,0 +1,26 @@
+name: Bug report
+description: A wrong result, a script error, or a contradictory rule
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you get? Add the error text or a picture.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The request you gave, or the command that failed.
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, Blender version, graphics card, and agent.
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The contents of `animation/VERSION` in your installed copy.

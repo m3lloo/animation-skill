@@ -1,0 +1,20 @@
+name: Feature or rule request
+description: Suggest a new topic, rule, or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What goes wrong today, or what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should the skill say or do? Name the file it belongs in.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

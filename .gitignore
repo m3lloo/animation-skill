@@ -1,0 +1,38 @@
+# Story projects and media never belong in this repository
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.blend
+*.blend1
+*.png
+!animation/assets/face-smile.png
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and caches
+*.log
+.cache/
+.tmp/
+
+# Local state
+.claude/settings.local.json
+.developer/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
